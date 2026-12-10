@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap");
+
 :root {
   --paper: #fff;
   --ink:   #1A1912;
@@ -5,7 +7,7 @@
   --rule:  #E1DFD2;
   --moss:  #4E5D3A;
 
-  --font: Arial, Helvetica, sans-serif;
+  --font: "EB Garamond", Garamond, "Times New Roman", Georgia, serif;
   --font-mono: "SFMono-Regular", Consolas, Menlo, monospace;
 }
 
@@ -16,8 +18,10 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font);
-  font-size: 15px;
-  line-height: 1.65;
+  font-size: 18px;
+  line-height: 1.6;
+  font-variant-numeric: oldstyle-nums;
+  font-kerning: normal;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -40,16 +44,17 @@ body {
 }
 
 h1 {
-  font-size: 1.05rem;
-  font-weight: 700;
-  letter-spacing: .02em;
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: .04em;
   margin: 0 0 .5rem;
 }
 
 h2 {
-  font-size: .95rem;
-  font-weight: 700;
-  letter-spacing: .02em;
+  font-size: 1.2rem;
+  font-weight: 500;
+  font-style: italic;
+  letter-spacing: .01em;
   margin: 0 0 .25rem;
 }
 
@@ -125,17 +130,46 @@ a:focus-visible {
 
 .entry-date {
   color: var(--dim);
-  font-size: .8125rem;
+  font-size: .875rem;
+  font-variant: small-caps;
+  letter-spacing: .06em;
   margin: 0 0 .25rem;
 }
 
 .entry h3 {
-  font-size: .95rem;
-  font-weight: 700;
+  font-size: 1.05rem;
+  font-weight: 500;
   margin: 0 0 .5rem;
 }
 
 .entry p:last-child { margin-bottom: 0; }
+
+/* single thought page: big title, then a novel-style opening */
+
+.page > article.entry > h2 {
+  font-size: 1.9rem;
+  line-height: 1.2;
+  margin: 0 0 1.5rem;
+}
+
+.page > article.entry > h2 + p::first-letter {
+  float: left;
+  font-size: 3.6em;
+  line-height: .8;
+  font-weight: 400;
+  padding: .09em .1em 0 0;
+  color: var(--moss);
+}
+
+.page > article.entry > h2 + p::first-line {
+  font-variant: small-caps;
+  letter-spacing: .05em;
+}
+
+.page > article.entry p {
+  text-align: justify;
+  hyphens: auto;
+}
 
 /* ---------- garden ---------- */
 
@@ -162,6 +196,58 @@ a:focus-visible {
 
 @media (max-width: 480px) {
   .plot { grid-template-columns: 1fr; }
+}
+
+/* ---------- cookbook ---------- */
+
+.label {
+  font-size: .9rem;
+  font-weight: 500;
+  letter-spacing: .08em;
+  font-variant: small-caps;
+  text-transform: lowercase;
+  color: var(--dim);
+  margin: 1.5rem 0 .5rem;
+}
+
+.recipe-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 0 1.75rem;
+  font-size: .8125rem;
+}
+
+.recipe-nav a {
+  color: var(--dim);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.recipe-nav a:hover {
+  color: var(--moss);
+  border-color: var(--moss);
+}
+
+.recipe-meta {
+  color: var(--dim);
+  font-size: .8125rem;
+  margin: 0 0 .75rem;
+}
+
+.thought {
+  color: var(--dim);
+  font-style: italic;
+  margin: 0 0 1.5rem;
+}
+
+.ingredients, .steps {
+  margin: 0 0 .25rem 1.125rem;
+  padding: 0;
+}
+
+.ingredients li, .steps li {
+  margin-bottom: .4rem;
 }
 
 /* ---------- newsletter cta ---------- */
@@ -198,3 +284,99 @@ a:focus-visible {
 }
 
 .foot p { margin: 0; }
+
+/* ---------- quotes ---------- */
+
+blockquote {
+  margin: 0 0 1rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--rule);
+  color: var(--dim);
+  font-style: italic;
+}
+
+/* ---------- sidenotes ----------
+   usage, inside any <p>:
+     <span class="sn">the words being commented on</span><span class="sidenote">your comment</span>
+   wide screens: comment floats in the right margin.
+   narrow screens: comment shows inline as small grey text.
+   hovering either one highlights both. */
+
+.sn {
+  border-bottom: 1px dotted var(--dim);
+  transition: background .15s;
+}
+
+.sidenote {
+  display: inline;
+  margin: 0 0 0 .15em;
+  padding: 0 .1em 0 .3em;
+  border-left: 2px solid var(--rule);
+  color: var(--dim);
+  font-size: .8em;
+  line-height: 1.45;
+  text-align: left;
+  hyphens: manual;
+  transition: background .15s, color .15s, border-color .15s;
+}
+
+.sn:hover,
+.sn:has(+ .sidenote:hover) {
+  background: rgba(78, 93, 58, .12);
+}
+
+.sn:hover + .sidenote,
+.sidenote:hover {
+  background: rgba(78, 93, 58, .08);
+  color: var(--ink);
+  border-color: var(--moss);
+}
+
+@media (min-width: 53rem) {
+  /* pages with sidenotes reserve a right-hand column for them */
+  .page:has(.sidenote) {
+    max-width: 53rem;
+    padding-right: 19rem;
+  }
+
+  .sidenote {
+    display: block;
+    float: right;
+    clear: right;
+    padding: .15rem .5rem;
+    font-size: .85rem;
+    width: 16rem;
+    margin: .2rem -18.5rem 0 0;
+  }
+}
+
+/* ---------- citations ---------- */
+
+sup.ref {
+  font-size: .65em;
+  line-height: 0;
+  margin-left: .1em;
+}
+
+sup.ref a, .backref {
+  border-bottom: none;
+}
+
+.sources {
+  margin-top: 2rem;
+  font-size: .85rem;
+  color: var(--dim);
+}
+
+.sources ol {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.sources li {
+  margin-bottom: .4rem;
+}
+
+.sources li:target {
+  background: rgba(78, 93, 58, .08);
+}

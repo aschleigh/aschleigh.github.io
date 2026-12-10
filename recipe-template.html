@@ -1,0 +1,97 @@
+<!--
+  RECIPE TEMPLATE — not linked from nav, not part of the live site.
+
+  The cookbook is a loop: cookbook.html (intro) -> recipe-01 -> recipe-02
+  -> ... -> back to cookbook.html. The arrows at the top just walk that
+  chain in order, wrapping at both ends.
+
+  To insert a new recipe (say, after recipe-02, making it the new last one):
+    1. copy this file to recipe-03.html and fill it in
+    2. recipe-02's "next →" should point to recipe-03.html instead of cookbook.html
+    3. recipe-03's "← previous" points to recipe-02.html
+    4. recipe-03's "next →" points to cookbook.html (it's now the last stop
+       before the loop closes)
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[recipe title] — cookbook — ashley</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+
+  <h1>ashley</h1>
+
+  <nav class="nav">
+    <a href="index.html">home</a>
+    <span class="sep">·</span>
+    <a href="newsletter.html">town hall</a>
+    <span class="sep">·</span>
+    <a href="thoughts.html">thoughts</a>
+    <!-- <span class="sep">·</span> -->
+    <!-- <a href="garden.html">garden</a> -->
+    <!-- <span class="sep">·</span> -->
+    <!-- <a href="cookbook.html" class="current">cookbook</a> -->
+  </nav>
+
+  <hr>
+
+  <nav class="recipe-nav">
+    <a href="[prev-recipe].html">← previous</a>
+    <a href="[next-recipe].html">next →</a>
+  </nav>
+
+  <!--
+    Meta line: whatever's actually useful to know before reading further —
+    serves / time is the default, but swap in what fits the dish
+    (e.g. "makes 12 · 1 hr" or "serves 2 · 5 min, mostly waiting").
+  -->
+  <p class="recipe-meta">serves [n] · [time]</p>
+
+  <h2>[recipe title]</h2>
+
+  <!--
+    The "thoughts" line — one or two sentences, not a headnote essay.
+    Why this dish, where it's from, what makes it yours, when you make it.
+    This is the personal register the rest of the site uses (see thoughts.html) —
+    keep it that plain and specific, not food-blog preamble.
+  -->
+  <p class="thought">
+    [why this recipe exists / where it came from / when you reach for it.]
+  </p>
+
+  <p class="label">ingredients</p>
+  <ul class="ingredients">
+    <li>[amount] [ingredient]</li>
+    <li>[amount] [ingredient]</li>
+  </ul>
+
+  <p class="label">steps</p>
+  <ol class="steps">
+    <li>[step one.]</li>
+    <li>[step two.]</li>
+  </ol>
+
+  <!--
+    Optional — only add if there's something worth flagging: a substitution,
+    a common way to mess it up, how it keeps/reheats. Skip it otherwise;
+    don't pad every recipe with a notes section for its own sake.
+  -->
+  <!--
+  <p class="label">notes</p>
+  <p>[note.]</p>
+  -->
+
+  <hr>
+
+  <footer class="foot">
+    <p>one mule</p>
+  </footer>
+
+</div>
+</body>
+</html>
