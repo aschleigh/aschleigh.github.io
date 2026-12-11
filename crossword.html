@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crossword</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+
+  <h2>crossword</h2>
+  <p class="tagline">click a square to start. click it again (or press space) to switch direction.</p>
+
+  <div class="xword">
+    <div class="xw-bar">
+      <span class="xw-current" id="xw-current"></span>
+      <span class="xw-timer" id="xw-timer">0:00</span>
+    </div>
+
+    <div class="xw-grid" id="xw-grid" aria-label="crossword grid"></div>
+    <input class="xw-input" id="xw-input" type="text" autocomplete="off" autocorrect="off"
+           autocapitalize="characters" spellcheck="false" aria-label="type a letter">
+
+    <div class="xw-tools">
+      <button type="button" id="xw-check">check</button>
+      <button type="button" id="xw-reveal-word">reveal word</button>
+      <button type="button" id="xw-reveal">reveal all</button>
+      <button type="button" id="xw-clear">clear</button>
+    </div>
+
+    <p class="xw-done" id="xw-done" hidden>solved! ✿</p>
+
+    <div class="xw-clues">
+      <div>
+        <p class="label">across</p>
+        <ol id="xw-across"></ol>
+      </div>
+      <div>
+        <p class="label">down</p>
+        <ol id="xw-down"></ol>
+      </div>
+    </div>
+  </div>
+
+
+</div>
+
+<script>
+/* ===================== EDIT YOUR CLUES HERE =====================
+   Put each clue between the quotes. The answer is in the comment
+   next to it so you know which is which. An empty clue shows up as
+   "clue coming soon" on the page.
+   ================================================================ */
+const CLUES = {
+  across: {
+    1: "Tachometer reading, for short",   // RPM
+    4: "Sea ___ (seong-ge, in Korean)",   // URCHIN
+    10: "Ginger ___",  // ALE
+    11: "Obstinate",  // MULISH
+    12: "Modern-day Persia",  // IRAN
+    13: "Rare sights in the sky (only about 25 exist worldwide)",  // BLIMPS
+    14: "Plain to see",  // EVIDENT
+    17: "Single lift at the gym, or a House member, for short",  // REP
+    18: "Hero of \"The Legend of Zelda\"",  // LINK
+    19: "What life gives you, in a hit 2025 K-drama title",  // TANGERINES
+    25: "\"So true!,\" in modern slang",  // FACTS
+    27: "Bum around",  // LOLL
+    28: "Aficio___ (fan)",  // NADO
+    29: "Signature filler word from Jinhee",  // BUH
+    31: "Baby powder mineral",  // TALC
+    33: "Perfect score",  // TEN
+    34: "Lightest metal on the periodic table",  // LITHIUM
+    38: "Tile game once marketed as \"The Game of a Thousand Intelligences\" (I've never won a round)",  // MAHJONG
+    40: "Band with the 1985 hit \"Take On Me\"",  // AHA
+    41: "End-of-the-workweek cry",  // TGIF
+    43: "___'s Candies (California chocolatier)",  // SEE
+    44: "Unit of memory in 6.006's lecture 1",  // WORD
+    46: "\"¿Cómo ___?\"",  // ESTA
+    48: "Diplomatic messenger",  // ENVOY
+    52: "Philly-adjacent township (notable, to us)",  // UPPERDARBY
+    55: "Major event that happened on November 27, 2026",  // SALE
+    56: "Born as",  // NEE
+    57: "League of ___ (your winter break plans?)",  // LEGENDS
+    59: "Like some codes and workers",  // POSTAL
+    62: "\"Preach!\"",  // AMEN
+    63: "Domesticated animal with no upper front teeth",  // ALPACA
+    64: "___ garden (spot for raking sand or a bonsai trea)",  // ZEN
+    65: "One's properties",  // REALTY
+    66: "Chemical suffix signaling a double bond",  // ENE
+  },
+  down: {
+    1: "Like a very red steak",   // RARE
+    2: "Pigsqueak or fork-tooth ookow, e.g.",   // PLANT
+    3: "___ breakdown (MIT rite of passage?)",   // MENTAL
+    4: "Item I borrowed from you after \"Obsession\" and never returned (plural)",   // UMBRELLAS
+    5: "Tool allowed on the AIME",   // RULER
+    6: "Alternative to a wig",   // CLIPIN
+    7: "\"I'm ___\" (modern boast)",   // HIM
+    8: "Comcast or Verizon, for short",   // ISP
+    9: "U.K. health care system, for short",   // NHS
+    12: "\"Honestly, no clue,\" in text messages",  // IDKTBH
+    14: "Santa's helper",  // ELF
+    15: "By way of",  // VIA
+    16: "Corp. alternative",  // INC
+    20: "Logical operator written with rotated & flipped L-shaped symbol",  // NOT
+    21: "___bot (slow-mo red carpet camera)",  // GLAM
+    22: "Multi-national alliance formed in 1949",  // NATO
+    23: "\"East of ___\" (fun show to binge watch)",  // EDEN
+    24: "Swan's last?",  // SONG
+    26: "Trump ___ (key element in Tractor)",  // SUIT
+    30: "Thanksgiving 2026 travel headache",  // HUGEDELAY
+    32: "Officer Jim ___ of Tony Hillerman mysteries",  // CHEE
+    34: "Mount ___ (Javanese volcano)",  // LAWU
+    35: "24/7 destination that failed us",  // IHOP
+    36: "Protective sheet",  // TARP
+    37: "Light's pursuer in \"Death Note\" (or you, at some point?)",  // MISA
+    39: "Notable womanizer of November",  // JENSEN
+    42: "\"Just so you know ...,\" in text messages",  // FTR
+    45: "Insurance that's oddly separate from health",  // DENTAL
+    47: "On fire",  // ABLAZE
+    49: "___ Gogh",  // VAN
+    50: "___ Spice",  // OLD
+    51: "\"Of course!\"",  // YES
+    53: "Popular JavaScript library for front ends",  // REACT
+    54: "Oman neighbor",  // YEMEN
+    58: "Unit of heredity",  // GENE
+    59: "On ___ (equal)",  // PAR
+    60: "Fútbol stadium cheer",  // OLE
+    61: "Bambat, for one",  // SPA
+  },
+};
+
+/* the grid: one string per row, "." is a black square */
+const GRID = [
+  "....RPM..URCHIN",
+  "....ALE..MULISH",
+  "...IRAN..BLIMPS",
+  "EVIDENT..REP...",
+  "LINK.TANGERINES",
+  "FACTS.LOLL.NADO",
+  "...BUH.TALC.TEN",
+  "LITHIUM.MAHJONG",
+  "AHA.TGIF.SEE...",
+  "WORD.ESTA.ENVOY",
+  "UPPERDARBY.SALE",
+  "...NEE..LEGENDS",
+  "POSTAL..AMEN...",
+  "ALPACA..ZEN....",
+  "REALTY..ENE....",
+];
+
+/* ===================== the game (no need to edit below) ===================== */
+(() => {
+  const ROWS = GRID.length, COLS = GRID[0].length;
+  const STORE = "xword-1";
+  const isWhite = (r, c) => r >= 0 && r < ROWS && c >= 0 && c < COLS && GRID[r][c] !== ".";
+
+  // number the grid and build the word list
+  const words = { across: [], down: [] };
+  const wordAt = {}; // "r,c" -> { across: word, down: word }
+  const numAt = {};
+  let n = 0;
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    if (!isWhite(r, c)) continue;
+    const a = !isWhite(r, c - 1) && isWhite(r, c + 1);
+    const d = !isWhite(r - 1, c) && isWhite(r + 1, c);
+    if (!a && !d) continue;
+    numAt[r + "," + c] = ++n;
+    if (a) {
+      const cells = []; for (let k = c; isWhite(r, k); k++) cells.push([r, k]);
+      words.across.push({ dir: "across", num: n, cells });
+    }
+    if (d) {
+      const cells = []; for (let k = r; isWhite(k, c); k++) cells.push([k, c]);
+      words.down.push({ dir: "down", num: n, cells });
+    }
+  }
+  for (const dir of ["across", "down"]) for (const w of words[dir]) {
+    w.clue = (CLUES[dir][w.num] || "").trim();
+    for (const [r, c] of w.cells) (wordAt[r + "," + c] ||= {})[dir] = w;
+  }
+  const allWords = [...words.across, ...words.down];
+
+  // state
+  const saved = JSON.parse(localStorage.getItem(STORE) || "null");
+  let fill = saved?.fill || GRID.map(row => [...row].map(ch => (ch === "." ? null : "")));
+  let marks = saved?.marks || {}; // "r,c" -> "wrong" | "revealed"
+  let elapsed = saved?.elapsed || 0;
+  let solved = saved?.solved || false;
+  let pos = null, dir = "across", timerOn = false, lastTick = 0;
+
+  const save = () => localStorage.setItem(STORE, JSON.stringify({ fill, marks, elapsed, solved }));
+
+  // build DOM
+  const gridEl = document.getElementById("xw-grid");
+  const input = document.getElementById("xw-input");
+  const cellEls = {};
+  gridEl.style.gridTemplateColumns = `repeat(${COLS}, 1fr)`;
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const el = document.createElement("div");
+    el.className = "xw-cell" + (isWhite(r, c) ? "" : " block");
+    if (isWhite(r, c)) {
+      const num = numAt[r + "," + c];
+      if (num) el.innerHTML = `<span class="xw-num">${num}</span>`;
+      const letter = document.createElement("span");
+      letter.className = "xw-letter";
+      el.appendChild(letter);
+      el.addEventListener("mousedown", e => { e.preventDefault(); clickCell(r, c); });
+      cellEls[r + "," + c] = el;
+    }
+    gridEl.appendChild(el);
+  }
+
+  const clueEls = new Map();
+  for (const d of ["across", "down"]) {
+    const ol = document.getElementById("xw-" + d);
+    for (const w of words[d]) {
+      const li = document.createElement("li");
+      li.innerHTML = `<span class="xw-cnum">${w.num}</span><span class="xw-ctext"></span>`;
+      li.querySelector(".xw-ctext").textContent = w.clue || "clue coming soon";
+      if (!w.clue) li.classList.add("empty");
+      li.addEventListener("click", () => {
+        dir = w.dir;
+        const empty = w.cells.find(([r, c]) => !fill[r][c]);
+        select(...(empty || w.cells[0]));
+      });
+      ol.appendChild(li);
+      clueEls.set(w, li);
+    }
+  }
+
+  // helpers
+  const curWord = () => pos && wordAt[pos.r + "," + pos.c][dir];
+  const otherDir = d => (d === "across" ? "down" : "across");
+
+  function select(r, c) {
+    pos = { r, c };
+    if (!wordAt[r + "," + c][dir]) dir = otherDir(dir);
+    input.focus({ preventScroll: true });
+    render();
+  }
+
+  function clickCell(r, c) {
+    if (pos && pos.r === r && pos.c === c && wordAt[r + "," + c][otherDir(dir)]) dir = otherDir(dir);
+    select(r, c);
+  }
+
+  function step(delta) { // move within current word
+    const w = curWord(); if (!w) return;
+    const i = w.cells.findIndex(([r, c]) => r === pos.r && c === pos.c);
+    const j = i + delta;
+    if (j >= 0 && j < w.cells.length) select(...w.cells[j]);
+  }
+
+  function jumpWord(delta) {
+    const w = curWord();
+    let i = allWords.indexOf(w);
+    i = (i + delta + allWords.length) % allWords.length;
+    const next = allWords[i];
+    dir = next.dir;
+    const empty = next.cells.find(([r, c]) => !fill[r][c]);
+    select(...(empty || next.cells[0]));
+  }
+
+  function moveArrow(dr, dc) {
+    const want = dr ? "down" : "across";
+    if (dir !== want && wordAt[pos.r + "," + pos.c][want]) { dir = want; render(); return; }
+    let r = pos.r + dr, c = pos.c + dc;
+    while (r >= 0 && r < ROWS && c >= 0 && c < COLS) {
+      if (isWhite(r, c)) { select(r, c); return; }
+      r += dr; c += dc;
+    }
+  }
+
+  function startTimer() {
+    if (timerOn || solved) return;
+    timerOn = true; lastTick = Date.now();
+  }
+
+  function enterLetter(ch) {
+    if (!pos || solved) return;
+    startTimer();
+    const k = pos.r + "," + pos.c;
+    if (marks[k] === "revealed") { step(1); return; }
+    fill[pos.r][pos.c] = ch.toUpperCase();
+    delete marks[k];
+    const w = curWord();
+    const i = w.cells.findIndex(([r, c]) => r === pos.r && c === pos.c);
+    const nextEmpty = w.cells.slice(i + 1).find(([r, c]) => !fill[r][c]);
+    if (nextEmpty) select(...nextEmpty); else step(1);
+    checkSolved(); save(); render();
+  }
+
+  function backspace() {
+    if (!pos || solved) return;
+    const k = pos.r + "," + pos.c;
+    if (fill[pos.r][pos.c] && marks[k] !== "revealed") {
+      fill[pos.r][pos.c] = ""; delete marks[k];
+    } else {
+      step(-1);
+      const k2 = pos.r + "," + pos.c;
+      if (marks[k2] !== "revealed") { fill[pos.r][pos.c] = ""; delete marks[k2]; }
+    }
+    save(); render();
+  }
+
+  function checkSolved() {
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++)
+      if (isWhite(r, c) && fill[r][c] !== GRID[r][c]) return;
+    solved = true; timerOn = false; save();
+  }
+
+  // keyboard
+  input.addEventListener("keydown", e => {
+    if (!pos) return;
+    const k = e.key;
+    if (k === "ArrowLeft") { e.preventDefault(); moveArrow(0, -1); }
+    else if (k === "ArrowRight") { e.preventDefault(); moveArrow(0, 1); }
+    else if (k === "ArrowUp") { e.preventDefault(); moveArrow(-1, 0); }
+    else if (k === "ArrowDown") { e.preventDefault(); moveArrow(1, 0); }
+    else if (k === "Backspace" || k === "Delete") { e.preventDefault(); backspace(); }
+    else if (k === "Tab") { e.preventDefault(); jumpWord(e.shiftKey ? -1 : 1); }
+    else if (k === "Enter") { e.preventDefault(); jumpWord(1); }
+    else if (k === " ") {
+      e.preventDefault();
+      if (wordAt[pos.r + "," + pos.c][otherDir(dir)]) { dir = otherDir(dir); render(); }
+    }
+    else if (/^[a-z]$/i.test(k) && !e.metaKey && !e.ctrlKey) { e.preventDefault(); enterLetter(k); }
+  });
+  // phones: letters arrive as input events instead of keydown
+  input.addEventListener("input", () => {
+    const letters = input.value.replace(/[^a-z]/gi, "");
+    input.value = "";
+    for (const ch of letters) enterLetter(ch);
+  });
+
+  // buttons
+  document.getElementById("xw-check").addEventListener("click", () => {
+    for (const k in cellEls) {
+      const [r, c] = k.split(",").map(Number);
+      if (fill[r][c] && fill[r][c] !== GRID[r][c]) marks[k] = "wrong";
+    }
+    save(); render(); pos && input.focus({ preventScroll: true });
+  });
+  document.getElementById("xw-reveal-word").addEventListener("click", () => {
+    const w = curWord(); if (!w) return;
+    for (const [r, c] of w.cells) if (fill[r][c] !== GRID[r][c]) { fill[r][c] = GRID[r][c]; marks[r + "," + c] = "revealed"; }
+    checkSolved(); save(); render(); input.focus({ preventScroll: true });
+  });
+  document.getElementById("xw-reveal").addEventListener("click", () => {
+    if (!confirm("reveal the whole puzzle?")) return;
+    for (const k in cellEls) {
+      const [r, c] = k.split(",").map(Number);
+      if (fill[r][c] !== GRID[r][c]) { fill[r][c] = GRID[r][c]; marks[k] = "revealed"; }
+    }
+    checkSolved(); save(); render();
+  });
+  document.getElementById("xw-clear").addEventListener("click", () => {
+    if (!confirm("clear the whole puzzle and reset the timer?")) return;
+    fill = GRID.map(row => [...row].map(ch => (ch === "." ? null : "")));
+    marks = {}; elapsed = 0; solved = false; timerOn = false;
+    save(); render();
+  });
+
+  // timer
+  const timerEl = document.getElementById("xw-timer");
+  const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  setInterval(() => {
+    if (timerOn && !document.hidden) {
+      const now = Date.now(); elapsed += (now - lastTick) / 1000; lastTick = now;
+      if (Math.floor(elapsed) % 5 === 0) save();
+    } else lastTick = Date.now();
+    timerEl.textContent = fmt(elapsed);
+  }, 500);
+
+  // draw
+  function render() {
+    const w = curWord();
+    const inWord = new Set(w ? w.cells.map(([r, c]) => r + "," + c) : []);
+    for (const k in cellEls) {
+      const [r, c] = k.split(",").map(Number);
+      const el = cellEls[k];
+      el.querySelector(".xw-letter").textContent = fill[r][c] || "";
+      el.classList.toggle("in-word", inWord.has(k));
+      el.classList.toggle("active", !!pos && pos.r === r && pos.c === c);
+      el.classList.toggle("wrong", marks[k] === "wrong");
+      el.classList.toggle("revealed", marks[k] === "revealed");
+    }
+    const cross = pos && wordAt[pos.r + "," + pos.c][otherDir(dir)];
+    for (const [word, li] of clueEls) {
+      li.classList.toggle("active", word === w);
+      li.classList.toggle("cross", word === cross);
+      li.classList.toggle("filled", word.cells.every(([r, c]) => fill[r][c]));
+    }
+    document.getElementById("xw-current").textContent =
+      w ? `${w.num} ${w.dir}: ${w.clue || "clue coming soon"}` : "pick a square";
+    document.getElementById("xw-done").hidden = !solved;
+    gridEl.classList.toggle("solved", solved);
+  }
+  render();
+})();
+</script>
+</body>
+</html>
