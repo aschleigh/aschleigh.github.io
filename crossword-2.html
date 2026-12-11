@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crossword</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<style>
+  .xw-cimg { display: block; max-width: 100%; max-height: 9rem; margin-top: .3rem; border-radius: 3px; }
+  .xw-current .xw-cimg { max-height: 5rem; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h2>AZT Friday, December 11, 2026</h2>
+
+  <div class="xword">
+    <div class="xw-bar">
+      <span class="xw-current" id="xw-current"></span>
+      <span class="xw-timer" id="xw-timer">0:00</span>
+    </div>
+
+    <div class="xw-grid" id="xw-grid" aria-label="crossword grid"></div>
+    <input class="xw-input" id="xw-input" type="text" autocomplete="off" autocorrect="off"
+           autocapitalize="characters" spellcheck="false" aria-label="type a letter">
+
+    <div class="xw-tools">
+      <button type="button" id="xw-check">check</button>
+      <button type="button" id="xw-reveal-word">reveal word</button>
+      <button type="button" id="xw-reveal">reveal all</button>
+      <button type="button" id="xw-clear">clear</button>
+    </div>
+
+    <p class="xw-done" id="xw-done" hidden>solved! ✿</p>
+
+    <div class="xw-clues">
+      <div>
+        <p class="label">across</p>
+        <ol id="xw-across"></ol>
+      </div>
+      <div>
+        <p class="label">down</p>
+        <ol id="xw-down"></ol>
+      </div>
+    </div>
+  </div>
+
+
+</div>
+
+<script>
+/* ===================== EDIT YOUR CLUES HERE =====================
+   Put each clue between the quotes. The answer is in the comment
+   next to it so you know which is which. An empty clue shows up as
+   "clue coming soon" on the page.
+
+   PICTURE CLUES: put the image file in the images/ folder, then
+   write the clue like this instead of a plain string:
+     5: { img: "images/amour.jpg" },  // AMOUR
+     5: { text: "Who's this?", img: "images/amour.jpg" },  // AMOUR
+   ================================================================ */
+const CLUES = {
+  across: {
+    1: { text: "Wii avatars, like the one pictured", img: "images/mii.jpg" },  // MIIS
+    5: "Love, in French",  // AMOUR
+    10: "ASAP, in Italian",  // PRESTO
+    12: "Subterranean complex whose wealth was based on mithril",  // MORIA
+    13: "The last hurrah given to someone before the final blow",  // CHEESEBURGERDOG
+    17: "Serious activity for nerds, co-opted into modern slang",  // LARP
+    18: "Important area in football",  // ENDZONE
+    19: "You touched a lot of these as a kid",  // ABACI
+    21: "What seagulls are doing, overhead",  // SOARING
+    24: "Met by happenstance",  // RANINTO
+    27: "Chair at the front of recitation, perhaps",  // TASEAT
+    29: "What unsweetened coffee tastes like to you, perhaps",  // INEDIBLE
+    31: "Jane Street Capital, Jump Trading, Hudson River Trading, etc., for short",  // HFTS
+    32: "Annoy",  // NEG
+    33: "Earth",  // TERRA
+    36: "Heart of a video arcade?",  // EOA
+    37: "Important little baby in Ancient Greece",  // EROS
+    39: "Oceania capital",  // CANBERRA
+    42: "What limits are often taken to, in analysis",  // TOZERO
+    45: "IceBucketChallenge was a major one in the 2010s",  // HASHTAG
+    46: "A collection of these acquired for our apartment due to Karen's butter squishy toy",  // SYRINGE
+    49: "Notable cop obstacle in Boston",  // SLIDE
+    50: "Party in the South that experienced major blow recently, abbr.",  // RPTEXAS
+    53: "Queen's pawn game, by chess opening code",  // ETEN
+    54: "Light chastisement (for your Apple Watch)",  // ASLAPONTHEWRIST
+    58: "Lamented former coworker",  // IRENE
+    59: "\"What it looks like in its current state...\"",  // SOASIS
+    60: "2011 Pusha T song discussing the rapper's drug-dealing origins",  // MYGOD
+    61: "Big test for a future JD",  // LSAT
+  },
+  down: {
+    1: "___ Potato",  // MRS
+    2: "American organization for electrical engineering with a base in Piscataway, New Jersey, for short",  // IEEE
+    3: "Identification code for books",  // ISBN
+    4: "Common earring type for men",  // STUDS
+    5: "Egyptian god Lions player is named after",  // AMENRA
+    6: "munch munch... munch munch munch. For food",  // MOREISH
+    7: "Chicago airport code",  // ORD
+    8: "Quito airport code",  // UIO
+    9: "Machine learning technique in vogue a few years ago",  // RAG
+    10: "Treatment for acid reflux, perhaps",  // PEPCID
+    11: "Most delicious yummiest best meal you've ever had",  // ORZO
+    13: "Squidward's instrument",  // CLARINET
+    14: "Peppers that are named after Havana, Cuba",  // HABANEROS
+    15: "Full name of my music advisor",  // ERANEGOZY
+    16: "Nickname for LeBron",  // GOAT
+    20: "Config file extension",  // INI
+    22: "Royal wife of Pharaoh Akhenaten",  // NEFERTITI
+    23: "Sports drink lineup",  // GATORADES
+    25: "Nostalgic acronym from the 2010s",  // TBT
+    26: "Fútbol cheer",  // OLE
+    28: "Occupation of woman who lied to me recently",  // TSAAGENT
+    30: "___-20 (Ethereum token standard)",  // ERC
+    34: "Cheerleading syllable",  // RAH
+    35: "___ de Armas",  // ANA
+    38: "Type of chili or ham",  // SERRANO
+    40: "Acronym for hyper Seventeen trio",  // BSS
+    41: "___-Danlos (stretchy-skin syndrome)",  // EHLERS
+    43: "What one hopes to be in 2027",  // RIPPED
+    44: "\"I'm ___ you!\" (suspicious warning)",  // ONTO
+    47: "X, Y, Z, Alpha, for short",  // GENS
+    48: "To highly laud someone",  // EXTOL
+    51: "Moments of realization",  // AHAS
+    52: "Vishnu's serpent bed, whose name is Sanskrit for \"remainder\"",  // SESA
+    54: "Goal",  // AIM
+    55: "\"Oops!\", in text",  // SRY
+    56: "One quarter of a track relay",  // LEG
+    57: "\"Brevity is the soul of ___\"",  // WIT
+  },
+};
+
+/* the grid: one string per row, "." is a black square */
+const GRID = [
+  "....MIIS..AMOUR",
+  "...PRESTO.MORIA",
+  "CHEESEBURGERDOG",
+  "LARP.ENDZONE...",
+  "ABACI..SOARING.",
+  "RANINTO..TASEAT",
+  "INEDIBLE...HFTS",
+  "NEG..TERRA..EOA",
+  "EROS...CANBERRA",
+  "TOZERO..HASHTAG",
+  ".SYRINGE..SLIDE",
+  "...RPTEXAS.ETEN",
+  "ASLAPONTHEWRIST",
+  "IRENE.SOASIS...",
+  "MYGOD..LSAT....",
+];
+
+/* ===================== the game (no need to edit below) ===================== */
+(() => {
+  const ROWS = GRID.length, COLS = GRID[0].length;
+  const STORE = "xword-2";
+  const isWhite = (r, c) => r >= 0 && r < ROWS && c >= 0 && c < COLS && GRID[r][c] !== ".";
+
+  // number the grid and build the word list
+  const words = { across: [], down: [] };
+  const wordAt = {}; // "r,c" -> { across: word, down: word }
+  const numAt = {};
+  let n = 0;
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    if (!isWhite(r, c)) continue;
+    const a = !isWhite(r, c - 1) && isWhite(r, c + 1);
+    const d = !isWhite(r - 1, c) && isWhite(r + 1, c);
+    if (!a && !d) continue;
+    numAt[r + "," + c] = ++n;
+    if (a) {
+      const cells = []; for (let k = c; isWhite(r, k); k++) cells.push([r, k]);
+      words.across.push({ dir: "across", num: n, cells });
+    }
+    if (d) {
+      const cells = []; for (let k = r; isWhite(k, c); k++) cells.push([k, c]);
+      words.down.push({ dir: "down", num: n, cells });
+    }
+  }
+  for (const dir of ["across", "down"]) for (const w of words[dir]) {
+    const raw = CLUES[dir][w.num] || "";
+    w.clue = (typeof raw === "string" ? raw : raw.text || "").trim();
+    w.img = typeof raw === "string" ? "" : raw.img || "";
+    for (const [r, c] of w.cells) (wordAt[r + "," + c] ||= {})[dir] = w;
+  }
+  const allWords = [...words.across, ...words.down];
+
+  // state
+  const saved = JSON.parse(localStorage.getItem(STORE) || "null");
+  let fill = saved?.fill || GRID.map(row => [...row].map(ch => (ch === "." ? null : "")));
+  let marks = saved?.marks || {}; // "r,c" -> "wrong" | "revealed"
+  let elapsed = saved?.elapsed || 0;
+  let solved = saved?.solved || false;
+  let pos = null, dir = "across", timerOn = false, lastTick = 0;
+
+  const save = () => localStorage.setItem(STORE, JSON.stringify({ fill, marks, elapsed, solved }));
+
+  // build DOM
+  const gridEl = document.getElementById("xw-grid");
+  const input = document.getElementById("xw-input");
+  const cellEls = {};
+  gridEl.style.gridTemplateColumns = `repeat(${COLS}, 1fr)`;
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const el = document.createElement("div");
+    el.className = "xw-cell" + (isWhite(r, c) ? "" : " block");
+    if (isWhite(r, c)) {
+      const num = numAt[r + "," + c];
+      if (num) el.innerHTML = `<span class="xw-num">${num}</span>`;
+      const letter = document.createElement("span");
+      letter.className = "xw-letter";
+      el.appendChild(letter);
+      el.addEventListener("mousedown", e => { e.preventDefault(); clickCell(r, c); });
+      cellEls[r + "," + c] = el;
+    }
+    gridEl.appendChild(el);
+  }
+
+  const clueEls = new Map();
+  for (const d of ["across", "down"]) {
+    const ol = document.getElementById("xw-" + d);
+    for (const w of words[d]) {
+      const li = document.createElement("li");
+      li.innerHTML = `<span class="xw-cnum">${w.num}</span><span class="xw-ctext"></span>`;
+      li.querySelector(".xw-ctext").textContent = w.clue || (w.img ? "" : "clue coming soon");
+      if (w.img) {
+        const img = document.createElement("img");
+        img.src = w.img; img.alt = w.clue || "picture clue"; img.className = "xw-cimg";
+        li.querySelector(".xw-ctext").appendChild(img);
+      }
+      if (!w.clue && !w.img) li.classList.add("empty");
+      li.addEventListener("click", () => {
+        dir = w.dir;
+        const empty = w.cells.find(([r, c]) => !fill[r][c]);
+        select(...(empty || w.cells[0]));
+      });
+      ol.appendChild(li);
+      clueEls.set(w, li);
+    }
+  }
+
+  // helpers
+  const curWord = () => pos && wordAt[pos.r + "," + pos.c][dir];
+  const otherDir = d => (d === "across" ? "down" : "across");
+
+  function select(r, c) {
+    pos = { r, c };
+    if (!wordAt[r + "," + c][dir]) dir = otherDir(dir);
+    input.focus({ preventScroll: true });
+    render();
+  }
+
+  function clickCell(r, c) {
+    if (pos && pos.r === r && pos.c === c && wordAt[r + "," + c][otherDir(dir)]) dir = otherDir(dir);
+    select(r, c);
+  }
+
+  function step(delta) { // move within current word
+    const w = curWord(); if (!w) return;
+    const i = w.cells.findIndex(([r, c]) => r === pos.r && c === pos.c);
+    const j = i + delta;
+    if (j >= 0 && j < w.cells.length) select(...w.cells[j]);
+  }
+
+  function jumpWord(delta) {
+    const w = curWord();
+    let i = allWords.indexOf(w);
+    i = (i + delta + allWords.length) % allWords.length;
+    const next = allWords[i];
+    dir = next.dir;
+    const empty = next.cells.find(([r, c]) => !fill[r][c]);
+    select(...(empty || next.cells[0]));
+  }
+
+  function moveArrow(dr, dc) {
+    const want = dr ? "down" : "across";
+    if (dir !== want && wordAt[pos.r + "," + pos.c][want]) { dir = want; render(); return; }
+    let r = pos.r + dr, c = pos.c + dc;
+    while (r >= 0 && r < ROWS && c >= 0 && c < COLS) {
+      if (isWhite(r, c)) { select(r, c); return; }
+      r += dr; c += dc;
+    }
+  }
+
+  function startTimer() {
+    if (timerOn || solved) return;
+    timerOn = true; lastTick = Date.now();
+  }
+
+  function enterLetter(ch) {
+    if (!pos || solved) return;
+    startTimer();
+    const k = pos.r + "," + pos.c;
+    if (marks[k] === "revealed") { step(1); return; }
+    fill[pos.r][pos.c] = ch.toUpperCase();
+    delete marks[k];
+    const w = curWord();
+    const i = w.cells.findIndex(([r, c]) => r === pos.r && c === pos.c);
+    const nextEmpty = w.cells.slice(i + 1).find(([r, c]) => !fill[r][c]);
+    if (nextEmpty) select(...nextEmpty); else step(1);
+    checkSolved(); save(); render();
+  }
+
+  function backspace() {
+    if (!pos || solved) return;
+    const k = pos.r + "," + pos.c;
+    if (fill[pos.r][pos.c] && marks[k] !== "revealed") {
+      fill[pos.r][pos.c] = ""; delete marks[k];
+    } else {
+      step(-1);
+      const k2 = pos.r + "," + pos.c;
+      if (marks[k2] !== "revealed") { fill[pos.r][pos.c] = ""; delete marks[k2]; }
+    }
+    save(); render();
+  }
+
+  function checkSolved() {
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++)
+      if (isWhite(r, c) && fill[r][c] !== GRID[r][c]) return;
+    solved = true; timerOn = false; save();
+  }
+
+  // keyboard
+  input.addEventListener("keydown", e => {
+    if (!pos) return;
+    const k = e.key;
+    if (k === "ArrowLeft") { e.preventDefault(); moveArrow(0, -1); }
+    else if (k === "ArrowRight") { e.preventDefault(); moveArrow(0, 1); }
+    else if (k === "ArrowUp") { e.preventDefault(); moveArrow(-1, 0); }
+    else if (k === "ArrowDown") { e.preventDefault(); moveArrow(1, 0); }
+    else if (k === "Backspace" || k === "Delete") { e.preventDefault(); backspace(); }
+    else if (k === "Tab") { e.preventDefault(); jumpWord(e.shiftKey ? -1 : 1); }
+    else if (k === "Enter") { e.preventDefault(); jumpWord(1); }
+    else if (k === " ") {
+      e.preventDefault();
+      if (wordAt[pos.r + "," + pos.c][otherDir(dir)]) { dir = otherDir(dir); render(); }
+    }
+    else if (/^[a-z]$/i.test(k) && !e.metaKey && !e.ctrlKey) { e.preventDefault(); enterLetter(k); }
+  });
+  // phones: letters arrive as input events instead of keydown
+  input.addEventListener("input", () => {
+    const letters = input.value.replace(/[^a-z]/gi, "");
+    input.value = "";
+    for (const ch of letters) enterLetter(ch);
+  });
+
+  // buttons
+  document.getElementById("xw-check").addEventListener("click", () => {
+    for (const k in cellEls) {
+      const [r, c] = k.split(",").map(Number);
+      if (fill[r][c] && fill[r][c] !== GRID[r][c]) marks[k] = "wrong";
+    }
+    save(); render(); pos && input.focus({ preventScroll: true });
+  });
+  document.getElementById("xw-reveal-word").addEventListener("click", () => {
+    const w = curWord(); if (!w) return;
+    for (const [r, c] of w.cells) if (fill[r][c] !== GRID[r][c]) { fill[r][c] = GRID[r][c]; marks[r + "," + c] = "revealed"; }
+    checkSolved(); save(); render(); input.focus({ preventScroll: true });
+  });
+  document.getElementById("xw-reveal").addEventListener("click", () => {
+    if (!confirm("reveal the whole puzzle?")) return;
+    for (const k in cellEls) {
+      const [r, c] = k.split(",").map(Number);
+      if (fill[r][c] !== GRID[r][c]) { fill[r][c] = GRID[r][c]; marks[k] = "revealed"; }
+    }
+    checkSolved(); save(); render();
+  });
+  document.getElementById("xw-clear").addEventListener("click", () => {
+    if (!confirm("clear the whole puzzle and reset the timer?")) return;
+    fill = GRID.map(row => [...row].map(ch => (ch === "." ? null : "")));
+    marks = {}; elapsed = 0; solved = false; timerOn = false;
+    save(); render();
+  });
+
+  // timer
+  const timerEl = document.getElementById("xw-timer");
+  const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  setInterval(() => {
+    if (timerOn && !document.hidden) {
+      const now = Date.now(); elapsed += (now - lastTick) / 1000; lastTick = now;
+      if (Math.floor(elapsed) % 5 === 0) save();
+    } else lastTick = Date.now();
+    timerEl.textContent = fmt(elapsed);
+  }, 500);
+
+  // draw
+  function render() {
+    const w = curWord();
+    const inWord = new Set(w ? w.cells.map(([r, c]) => r + "," + c) : []);
+    for (const k in cellEls) {
+      const [r, c] = k.split(",").map(Number);
+      const el = cellEls[k];
+      el.querySelector(".xw-letter").textContent = fill[r][c] || "";
+      el.classList.toggle("in-word", inWord.has(k));
+      el.classList.toggle("active", !!pos && pos.r === r && pos.c === c);
+      el.classList.toggle("wrong", marks[k] === "wrong");
+      el.classList.toggle("revealed", marks[k] === "revealed");
+    }
+    const cross = pos && wordAt[pos.r + "," + pos.c][otherDir(dir)];
+    for (const [word, li] of clueEls) {
+      li.classList.toggle("active", word === w);
+      li.classList.toggle("cross", word === cross);
+      li.classList.toggle("filled", word.cells.every(([r, c]) => fill[r][c]));
+    }
+    const cur = document.getElementById("xw-current");
+    cur.textContent = w ? `${w.num} ${w.dir}: ${w.clue || (w.img ? "" : "clue coming soon")}` : "pick a square";
+    if (w && w.img) {
+      const img = document.createElement("img");
+      img.src = w.img; img.alt = w.clue || "picture clue"; img.className = "xw-cimg";
+      cur.appendChild(img);
+    }
+    document.getElementById("xw-done").hidden = !solved;
+    gridEl.classList.toggle("solved", solved);
+  }
+  render();
+})();
+</script>
+</body>
+</html>
